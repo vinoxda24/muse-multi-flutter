@@ -1,0 +1,21 @@
+name: muse_multi_flutter
+description: Muse Multi versi Flutter
+publish_to: 'none'
+version: 0.1.0+1000
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.10.0
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,30 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Scaffold android
+        run: |
+          cp lib/main.dart /tmp/main.dart
+          cp pubspec.yaml /tmp/pubspec.yaml
+          flutter create --platforms=android --org com.multimuse --project-name muse_multi_flutter .
+          cp /tmp/main.dart lib/main.dart
+          cp /tmp/pubspec.yaml pubspec.yaml
+          sed -i 's/com.multimuse.muse_multi_flutter/com.multimuse.flutter/g' android/app/build.gradle.kts android/app/src/main/AndroidManifest.xml || true
+          grep -rl 'com.multimuse.muse_multi_flutter' android/app/src/main/kotlin | xargs sed -i 's/com.multimuse.muse_multi_flutter/com.multimuse.flutter/g' || true
+          sed -i 's/android:label="muse_multi_flutter"/android:label="Muse Multi Flutter"/' android/app/src/main/AndroidManifest.xml
+          grep -q INTERNET android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muse-multi-flutter-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
